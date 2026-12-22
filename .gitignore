@@ -1,3 +1,4 @@
 things_to_remember.txt
 node_modules
 .env
+dist/
