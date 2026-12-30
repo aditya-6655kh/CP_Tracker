@@ -21,7 +21,6 @@ function colorForRating(rating: number): string {
 const RatingClimb: React.FC = () => {
   const [prefersReduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [rating, setRating] = useState(prefersReduced ? 2487 : 800);
-  const [drawn, setDrawn] = useState(prefersReduced);
 
   useEffect(() => {
     const start = 800;
@@ -40,7 +39,6 @@ const RatingClimb: React.FC = () => {
 
       if (currentStep >= steps) {
         clearInterval(interval);
-        setDrawn(true);
       }
     }, stepDuration);
 
@@ -48,6 +46,8 @@ const RatingClimb: React.FC = () => {
   }, [prefersReduced]);
 
   const color = colorForRating(rating);
+  // The line is drawn from the same value as the number, so they stay in step.
+  const progress = (rating - 800) / (2487 - 800);
   return (
     <div className="flex flex-col items-center">
       <svg
@@ -63,8 +63,8 @@ const RatingClimb: React.FC = () => {
           pathLength={1}
           style={{
             strokeDasharray: 1,
-            strokeDashoffset: drawn ? 0 : 1,
-            transition: "stroke-dashoffset 2.2s ease-out, stroke 0.3s linear",
+            strokeDashoffset: 1 - progress,
+            transition: "stroke-dashoffset 60ms linear, stroke 0.3s linear",
           }}
         />
       </svg>
@@ -74,7 +74,7 @@ const RatingClimb: React.FC = () => {
       >
         {rating}
       </p>
-      <p className="font-mono text-xs text-slate-500 mt-1">
+      <p className="font-mono text-xs text-slate-400 mt-1">
         rating, and climbing
       </p>
     </div>
@@ -142,7 +142,7 @@ const LandingPage: React.FC = () => {
         <h1 className="font-mono text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight mb-5">
           Track every rating point. <br /> Across every platform.
         </h1>
-        <p className="font-mono text-sm sm:text-base text-slate-500 max-w-xl mx-auto mb-9">
+        <p className="font-mono text-sm sm:text-base text-slate-400 max-w-xl mx-auto mb-9">
           Codeforces and LeetCode stats, streak, and submission analytics -
           pulled live, in one dashboard you'll actually open.
         </p>
@@ -181,7 +181,7 @@ const LandingPage: React.FC = () => {
                 <h3 className="font-mono text-sm font-semibold text-white mb-2">
                   {title}
                 </h3>
-                <p className="font-mono text-xs text-slate-500 leading-relaxed">
+                <p className="font-mono text-xs text-slate-400 leading-relaxed">
                   {description}
                 </p>
               </div>
@@ -195,7 +195,7 @@ const LandingPage: React.FC = () => {
         <h2 className="font-mono text-xl sm:text-2xl font-semibold text-white mb-3">
           Stop checking five tabs.
         </h2>
-        <p className="font-mono text-sm text-slate-500 mb-7">
+        <p className="font-mono text-sm text-slate-400 mb-7">
           See your whole CP journey in one place.
         </p>
         <Link

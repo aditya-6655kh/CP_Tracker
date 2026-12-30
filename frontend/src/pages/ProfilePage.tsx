@@ -35,7 +35,7 @@ const ProfilePage: React.FC = () => {
     if(profileLoading) {
         return (
             <div className="flex items-center justify-center min-h-screen">
-                <p className="font-mono text-sm text-slate-500 animate-pulse">Loading Profile...</p>
+                <p className="font-mono text-sm text-slate-400 animate-pulse">Loading Profile...</p>
             </div>
         );
     }
@@ -45,59 +45,62 @@ const ProfilePage: React.FC = () => {
         <h1 className="font-mono text-2xl font-semibold text-white mb-1">
           Profile
         </h1>
-        <p className="font-mono text-sm text-slate-500 mb-8">
+        <p className="font-mono text-sm text-slate-400 mb-8">
           Manage your competetive programming handles.
         </p>
 
         <div className="bg-[#12121A] border border-[#2D2D3F] rounded-xl p-6 space-y-5">
           {/* Codeforces */}
           <div>
-            <label className="block font-mono text-xs text-slate-500 mb-1.5">
+            <label htmlFor="cf-handle" className="block font-mono text-xs text-slate-400 mb-1.5">
               Codeforces Handle
             </label>
             <input
               type="text"
+              id="cf-handle"
               value={cfHandle}
               onChange={(e) => setCfHandle(e.target.value)}
               placeholder="e.g. tourist"
-              className="w-full bg-[#0A0A0F] border border-[#2D2D3F] rounded-lg px-3 py-2.5 text-sm font-mono text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition-colors"
+              className="w-full bg-[#0A0A0F] border border-[#2D2D3F] rounded-lg px-3 py-2.5 text-sm font-mono text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500 transition-colors"
             />
           </div>
           {/* LeetCode — disabled until Phase 2 */}
           <div>
-            <label className="block font-mono text-xs text-slate-500 mb-1.5">
+            <label htmlFor="leetcode-handle" className="block font-mono text-xs text-slate-400 mb-1.5">
               LeetCode Handle
             </label>
             <input
               type="text"
+              id="leetcode-handle"
               value={leetcodeHandle}
               onChange={(e) => setLeetcodeHandle(e.target.value)}
               placeholder="e.g. neal_wu"
-              className="w-full bg-[#0A0A0F] border border-[#2D2D3F] rounded-lg px-3 py-2.5 text-sm font-mono text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition-colors "
+              className="w-full bg-[#0A0A0F] border border-[#2D2D3F] rounded-lg px-3 py-2.5 text-sm font-mono text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500 transition-colors "
             />
           </div>
 
           {/* GFG — disabled until Phase 2 */}
           <div>
-            <label className="block font-mono text-xs text-slate-500 mb-1.5">
+            <label htmlFor="gfg-handle" className="block font-mono text-xs text-slate-400 mb-1.5">
               GeeksforGeeks Handle
-              <span className="ml-2 text-slate-600">(coming soon)</span>
+              <span className="ml-2 text-slate-400">(coming soon)</span>
             </label>
             <input
               type="text"
+              id="gfg-handle"
               disabled
               placeholder="e.g. myhandle"
-              className="w-full bg-[#0A0A0F] border border-[#2D2D3F] rounded-lg px-3 py-2.5 text-sm font-mono text-white placeholder-slate-600 opacity-40 cursor-not-allowed"
+              className="w-full bg-[#0A0A0F] border border-[#2D2D3F] rounded-lg px-3 py-2.5 text-sm font-mono text-white placeholder-slate-400 opacity-40 cursor-not-allowed"
             />
           </div>
 
           {error && (
-            <div className="px-3 py-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm font-mono">
+            <div role="alert" className="px-3 py-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm font-mono">
               {error}
             </div>
           )}
           {success && (
-            <div className="px-3 py-2.5 rounded-lg bg-green-500/10 border border-green-500/20 text-green-400 text-sm font-mono flex items-center gap-2">
+            <div role="status" className="px-3 py-2.5 rounded-lg bg-green-500/10 border border-green-500/20 text-green-400 text-sm font-mono flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4" />
               Profile saved.
             </div>

@@ -5,6 +5,7 @@ import { formatRelativeTime } from "../../utilities/time";
 import LinkHandlePrompt from "./LinkHandlePrompt";
 import ActivityHeatmap from "./ActivityHeatmap";
 import StreakCard from "./StreakCard";
+import RefreshError from "./RefreshError";
 
 interface Props {
   handle: string | null;
@@ -35,19 +36,19 @@ const LeetcodeSection: React.FC<Props> = ({
     );
   }
 
-  if (loading) {
+  if (loading && !stats) {
     return (
       <div className="flex items-center justify-center min-h-64">
-        <p className="font-mono text-sm text-slate-500 animate-pulse">
+        <p className="font-mono text-sm text-slate-400 animate-pulse">
           Loading Leetcode stats...
         </p>
       </div>
     );
   }
 
-  if (error || !stats) {
+  if (!stats) {
     return (
-      <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-5 max-w-md">
+      <div role="alert" className="bg-red-500/10 border border-red-500/20 rounded-xl p-5 max-w-md">
         <p className="font-mono text-sm text-red-400">
           {error || "Failed to load leetcode stats."}
         </p>
@@ -73,6 +74,7 @@ const LeetcodeSection: React.FC<Props> = ({
 
   return (
     <div>
+      {error && <RefreshError message={error} />}
       <div className="flex items-center justify-between mb-4">
         <h2 className="font-mono text-sm font-semibold text-slate-300">
           LeetCode
@@ -92,7 +94,7 @@ const LeetcodeSection: React.FC<Props> = ({
         <div className="bg-[#12121A] border border-[#2D2D3F] rounded-xl p-5">
           <div className="flex items-center gap-2 mb-3">
             <ListChecks className="w-4 h-4 text-slate-400" />
-            <span className="font-mono text-xs font-medium text-slate-500">
+            <span className="font-mono text-xs font-medium text-slate-400">
               Total Solved
             </span>
           </div>
@@ -101,8 +103,8 @@ const LeetcodeSection: React.FC<Props> = ({
         {/* Gloabal ranking */}
         <div className="bg-[#12121A] border border-[#2D2D3F] rounded-xl p-5">
           <div className="flex items-center gap-2 mb-3">
-            <Target className="w-4 h-4 text-slate-500" />
-            <span className="font-mono text-xs font-medium text-slate-500">
+            <Target className="w-4 h-4 text-slate-400" />
+            <span className="font-mono text-xs font-medium text-slate-400">
               Global Ranking
             </span>
           </div>
@@ -115,8 +117,8 @@ const LeetcodeSection: React.FC<Props> = ({
         {/* Contest Rating - if available */}
         <div className="bg-[#12121A] border border-[#2D2D3F] rounded-xl p-5">
           <div className="flex items-center gap-2 mb-3">
-            <Trophy className="w-4 h-4 text-slate-500" />
-            <span className="font-mono text-xs font-medium text-slate-500">
+            <Trophy className="w-4 h-4 text-slate-400" />
+            <span className="font-mono text-xs font-medium text-slate-400">
               Contest Rating
             </span>
           </div>
@@ -124,7 +126,7 @@ const LeetcodeSection: React.FC<Props> = ({
             {contest?.rating ?? "-"}
           </p>
           {contest && (
-            <p className="font-mono text-xs mt-1 text-slate-500">
+            <p className="font-mono text-xs mt-1 text-slate-400">
               {contest.attendedContest} contests · top{" "}
               {contest.topPercentage?.toFixed(1)}%
             </p>
@@ -148,7 +150,7 @@ const LeetcodeSection: React.FC<Props> = ({
                     </span>
                     <span className="font-mono text-xs text-white">
                       {value}{" "}
-                      <span className="text-slate-500">{pct.toFixed(1)}%</span>
+                      <span className="text-slate-400">{pct.toFixed(1)}%</span>
                     </span>
                   </div>
 
@@ -183,7 +185,7 @@ const LeetcodeSection: React.FC<Props> = ({
                 <span className="font-mono text-sm text-slate-300 group-hover:text-indigo-400 transition-colors truncate">
                   {sub.title}
                 </span>
-                <span className="font-mono text-xs text-slate-500 flex-shrink-0 ml-3">
+                <span className="font-mono text-xs text-slate-400 flex-shrink-0 ml-3">
                   {formatRelativeTime(sub.timestamp)}
                 </span>
               </a>
@@ -193,7 +195,7 @@ const LeetcodeSection: React.FC<Props> = ({
       )}
 
       <div className="mt-4">
-        <StreakCard streak={{ current: streak.current, max: streak.current }} />
+        <StreakCard current={streak.current} max={streak.max} maxLabel="Max Streak (past year)" />
       </div>
       <div className="mt-4">
         <ActivityHeatmap activity={activity} />

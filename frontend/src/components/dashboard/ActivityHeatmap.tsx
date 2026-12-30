@@ -1,5 +1,7 @@
 import React from "react";
 import type { CodeforcesActivityDay } from "../../types";
+import { useDayPicker } from "../../hooks/useDayPicker";
+import { formatActivityDate } from "../../utilities/time";
 
 interface Props {
   activity: CodeforcesActivityDay[];
@@ -40,37 +42,49 @@ const ActivityHeatmap: React.FC<Props> = ({ activity }) => {
 
   const totalSubmissions = activity.reduce((sum, a) => sum + a.count, 0);
 
+  // Columns are weeks, so left/right moves by seven days.
+  const { selected, getCellProps } = useDayPicker(days.length, 7);
+  const describe = (day: CodeforcesActivityDay) =>
+    `${formatActivityDate(day.date)}: ${day.count} submission${day.count !== 1 ? "s" : ""}`;
+
   return (
     <div className="bg-[#12121A] border border-[#2D2D3F] rounded-xl p-6">
       <div className="flex justify-between items-center mb-6">
         <h3 className="font-mono text-sm text-white mb-2">Activity</h3>
-        <span className="font-mono text-xs text-slate-500">
+        <span className="font-mono text-xs text-slate-400">
           {totalSubmissions.toLocaleString()} submissions · last{" "}
           {Math.round(DAYS_TO_SHOW / 30)} months
         </span>
       </div>
 
-      <div className="flex gap-1 overflow-x-auto pb-2">
+      <div
+        role="group"
+        aria-label="Submissions per day. Use the arrow keys to move between days."
+        className="flex gap-1 overflow-x-auto p-1 pb-2"
+      >
         {weeks.map((week, widx) => (
           <div key={widx} className="flex flex-col gap-1">
-            {week.map((day, didx) =>
-              day ? (
-                <div
+            {week.map((day, didx) => {
+              const index = widx * 7 + didx - firstDayOfWeek;
+              return day ? (
+                <button
+                  {...getCellProps(index)}
                   key={didx}
-                  title={`${day.date}: ${day.count} submission${day.count !== 1 ? "s" : ""}`}
-                  className="w-3 h-3 rounded-sm"
+                  title={describe(day)}
+                  aria-label={describe(day)}
+                  className={`block w-3 h-3 shrink-0 rounded-sm ${selected === index ? "ring-2 ring-white" : ""}`}
                   style={{ backgroundColor: getColor(day.count) }}
                 />
               ) : (
                 <div key={`pad-${widx}-${didx}`} className="w-3 h-3" />
-              ),
-            )}
+              );
+            })}
           </div>
         ))}
       </div>
 
       <div className="flex items-center gap-1.5 mt-4">
-        <span className="font-mono text-xs text-slate-500">Less</span>
+        <span className="font-mono text-xs text-slate-400">Less</span>
         {[0, 2, 5, 10, 15].map((c) => (
           <div
             className="w-3 h-3 rounded-sm"
@@ -78,8 +92,11 @@ const ActivityHeatmap: React.FC<Props> = ({ activity }) => {
             style={{ backgroundColor: getColor(c) }}
           />
         ))}
-        <span className="font-mono text-xs text-slate-500">More</span>
+        <span className="font-mono text-xs text-slate-400">More</span>
       </div>
+      <p className="mt-3 font-mono text-xs text-slate-400">
+        {selected === null ? "Select a day to see its submissions." : describe(days[selected])}
+      </p>
     </div>
   );
 };

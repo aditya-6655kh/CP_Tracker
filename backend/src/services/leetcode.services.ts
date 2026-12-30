@@ -10,6 +10,7 @@ import type {
   LeetcodeActivityDay,
 } from "../types/leetcode.types";
 import { Cache } from "../lib/cache";
+import { computeStreak } from "../lib/streak";
 
 const lcCache = new Cache<LeetcodeStats>(300); // 5 min TTL
 
@@ -81,7 +82,6 @@ const RECENT_SUBMISSIONS_QUERY = `
 const USER_CALENDAR_QUERY = `query userProfileCalendar($username: String!) {
   matchedUser(username: $username) {
     userCalendar {
-      streak
       totalActiveDays
       submissionCalendar
     }
@@ -265,7 +265,8 @@ export async function getLeetcodeStats(
 
     activity,
     streak: {
-      current: calendar?.streak ?? 0,
+      // LeetCode's own `streak` field is the longest run, not the current one.
+      ...computeStreak(activity.filter((day) => day.count > 0).map((day) => day.date)),
       totalActiveDays: calendar?.totalActiveDays ?? 0,
     },
   };

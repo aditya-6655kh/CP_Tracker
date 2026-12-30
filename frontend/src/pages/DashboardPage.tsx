@@ -7,6 +7,8 @@ import { getRankColor } from "../utilities/codeforces";
 import { ArrowRight, TrendingUp, ListChecks, Flame, Sparkles, Clock, RefreshCw } from "lucide-react";
 import CombinedActivityStrip from "../components/dashboard/CombinedActivityStrip";
 import { formatRelativeTime } from "../utilities/time";
+import { combinedCurrentStreak } from "../utilities/streak";
+import RefreshError from "../components/dashboard/RefreshError";
 import GoalsSection from "../components/dashboard/GoalsSection";
 
 function getGreetings(): string {
@@ -35,7 +37,7 @@ const DashboardPage: React.FC = () => {
   if (profileLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <p className="font-mono text-sm text-slate-500 animate-pulse">
+        <p className="font-mono text-sm text-slate-400 animate-pulse">
           Loading...
         </p>
       </div>
@@ -48,11 +50,10 @@ const DashboardPage: React.FC = () => {
     (cfStatsData?.solvedCount ?? 0) + (lcStatsData?.solved.total ?? 0);
 
   const cfStreak = cfStatsData?.streak.current ?? 0;
-  const lcStreak = lcStatsData?.streak.current ?? 0;
-  const bestStreak = Math.max(
-    cfStreak,
-    lcStreak,
-  );
+  const combinedStreak = combinedCurrentStreak([
+    cfStatsData?.codeforcesActivity ?? [],
+    lcStatsData?.activity ?? [],
+  ]);
 
   const anyData = cfStatsData || lcStatsData;
 
@@ -86,22 +87,25 @@ const DashboardPage: React.FC = () => {
             <span className="font-mono text-5xl font-bold text-white tracking-tight">
               {totalSolved.toLocaleString()}
             </span>
-            <span className="font-mono text-sm text-slate-500">
+            <span className="font-mono text-sm text-slate-400">
               problems solved across platforms
             </span>
-            {bestStreak > 0 && (
+            {combinedStreak > 0 && (
               <span className="font-mono text-sm text-orange-400 flex items-center gap-1.5 bg-orange-500/10 border border-orange-500/20 rounded-full px-3 py-1">
                 <Flame className="w-3.5 h-3.5" />
-                {bestStreak} day streak
+                {combinedStreak} day streak
               </span>
             )}
           </div>
         ) : (
-          <p className="font-mono text-sm text-slate-500">
+          <p className="font-mono text-sm text-slate-400">
             Link a platform handle in Profile to see your stats here.
           </p>
         )}
       </div>
+
+      {cfError && cfStatsData && <RefreshError message={`Codeforces: ${cfError}`} />}
+      {lcError && lcStatsData && <RefreshError message={`LeetCode: ${lcError}`} />}
 
       {/* Platform cards + quick facts */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
@@ -113,18 +117,18 @@ const DashboardPage: React.FC = () => {
             <h2 className="font-mono text-sm font-semibold text-slate-300">
               Codeforces
             </h2>
-            <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-indigo-400 transition-colors" />
+            <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-400 transition-colors" />
           </div>
 
           {!profile?.cfHandle ? (
-            <p className="font-mono text-sm text-slate-500">
+            <p className="font-mono text-sm text-slate-400">
               Not linked — click to add your handle.
             </p>
-          ) : cfLoading ? (
-            <p className="font-mono text-sm text-slate-500 animate-pulse">
+          ) : cfLoading && !cfStatsData ? (
+            <p className="font-mono text-sm text-slate-400 animate-pulse">
               Loading...
             </p>
-          ) : cfError ? (
+          ) : cfError && !cfStatsData ? (
             <p className="font-mono text-sm text-red-400">{cfError}</p>
           ) : (
             <div className="space-y-4">
@@ -134,7 +138,7 @@ const DashboardPage: React.FC = () => {
                     className="w-3.5 h-3.5"
                     style={{ color: rankColor }}
                   />
-                  <span className="font-mono text-xs text-slate-500">
+                  <span className="font-mono text-xs text-slate-400">
                     Rating
                   </span>
                 </div>
@@ -147,7 +151,7 @@ const DashboardPage: React.FC = () => {
               </div>
               <div className="flex items-center gap-6">
                 <div>
-                  <span className="font-mono text-xs text-slate-500 block mb-1">
+                  <span className="font-mono text-xs text-slate-400 block mb-1">
                     Solved
                   </span>
                   <p className="font-mono text-lg font-semibold text-white">
@@ -155,7 +159,7 @@ const DashboardPage: React.FC = () => {
                   </p>
                 </div>
                 <div>
-                  <span className="font-mono text-xs text-slate-500 block mb-1">
+                  <span className="font-mono text-xs text-slate-400 block mb-1">
                     Streak
                   </span>
                   {cfStreak > 0 ? (
@@ -163,7 +167,7 @@ const DashboardPage: React.FC = () => {
                       {cfStreak}d
                     </p>
                   ) : (
-                    <p className="font-mono text-lg font-semibold text-slate-600">
+                    <p className="font-mono text-lg font-semibold text-slate-400">
                       —
                     </p>
                   )}
@@ -181,25 +185,25 @@ const DashboardPage: React.FC = () => {
             <h2 className="font-mono text-sm font-semibold text-slate-300">
               LeetCode
             </h2>
-            <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-indigo-400 transition-colors" />
+            <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-400 transition-colors" />
           </div>
 
           {!profile?.leetcodeHandle ? (
-            <p className="font-mono text-sm text-slate-500">
+            <p className="font-mono text-sm text-slate-400">
               Not linked — click to add your handle.
             </p>
-          ) : lcLoading ? (
-            <p className="font-mono text-sm text-slate-500 animate-pulse">
+          ) : lcLoading && !lcStatsData ? (
+            <p className="font-mono text-sm text-slate-400 animate-pulse">
               Loading...
             </p>
-          ) : lcError ? (
+          ) : lcError && !lcStatsData ? (
             <p className="font-mono text-sm text-red-400">{lcError}</p>
           ) : (
             <div className="space-y-4">
               <div>
                 <div className="flex items-center gap-2 mb-1.5">
                   <ListChecks className="w-3.5 h-3.5 text-indigo-400" />
-                  <span className="font-mono text-xs text-slate-500">
+                  <span className="font-mono text-xs text-slate-400">
                     Solved
                   </span>
                 </div>
@@ -209,7 +213,7 @@ const DashboardPage: React.FC = () => {
               </div>
               <div className="flex items-center gap-6">
                 <div>
-                  <span className="font-mono text-xs text-slate-500 block mb-1">
+                  <span className="font-mono text-xs text-slate-400 block mb-1">
                     Rank
                   </span>
                   <p className="font-mono text-lg font-semibold text-white">
@@ -219,7 +223,7 @@ const DashboardPage: React.FC = () => {
                   </p>
                 </div>
                 <div>
-                  <span className="font-mono text-xs text-slate-500 block mb-1">
+                  <span className="font-mono text-xs text-slate-400 block mb-1">
                     Contest
                   </span>
                   <p className="font-mono text-lg font-semibold text-white">
@@ -233,21 +237,21 @@ const DashboardPage: React.FC = () => {
 
         <div className="bg-gradient-to-b from-[#15151F] to-[#0F0F16] border border-[#2D2D3F] rounded-xl p-6">
           <div className="flex items-center gap-2 mb-5">
-            <Sparkles className="w-4 h-4 text-slate-500" />
+            <Sparkles className="w-4 h-4 text-slate-400" />
             <h2 className="font-mono text-sm font-semibold text-slate-300">
               Quick Facts
             </h2>
           </div>
 
           {!anyData ? (
-            <p className="font-mono text-sm text-slate-500">
+            <p className="font-mono text-sm text-slate-400">
               Link a handle to start seeing insights here.
             </p>
           ) : (
             <div className="space-y-4">
               {mostRecentLcSubmission && (
                 <div className="flex items-start gap-2.5">
-                  <Clock className="w-3.5 h-3.5 text-slate-500 mt-0.5 flex-shrink-0" />
+                  <Clock className="w-3.5 h-3.5 text-slate-400 mt-0.5 flex-shrink-0" />
                   <p className="font-mono text-xs text-slate-400 leading-relaxed">
                     Last solved{" "}
                     <span className="text-white">
@@ -260,7 +264,7 @@ const DashboardPage: React.FC = () => {
 
               {cfStatsData && lcStatsData && (
                 <div className="flex items-start gap-2.5">
-                  <TrendingUp className="w-3.5 h-3.5 text-slate-500 mt-0.5 flex-shrink-0" />
+                  <TrendingUp className="w-3.5 h-3.5 text-slate-400 mt-0.5 flex-shrink-0" />
                   <p className="font-mono text-xs text-slate-400 leading-relaxed">
                     Ahead on <span className="text-white">{bestPlatform}</span>{" "}
                     right now
@@ -269,7 +273,7 @@ const DashboardPage: React.FC = () => {
               )}
 
               {!mostRecentLcSubmission && !(cfStatsData && lcStatsData) && (
-                <p className="font-mono text-sm text-slate-500">
+                <p className="font-mono text-sm text-slate-400">
                   Keep solving — insights will show up here soon.
                 </p>
               )}

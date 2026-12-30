@@ -37,7 +37,6 @@ export interface LCRecentSubmission {
 }
 
 export interface LCUserCalendar{
-  streak: number;
   totalActiveDays: number;
   submissionCalendar: string;
 }
@@ -49,6 +48,8 @@ export interface LeetcodeActivityDay{
 
 export interface LeetcodeStreak{
   current: number;
+  /** Longest run within the past year, the range LeetCode returns. */
+  max: number;
   totalActiveDays: number;
 }
 

@@ -172,6 +172,8 @@ export interface LeetcodeActivityDay{
 
 export interface LeetcodeStreak{
   current: number;
+  /** Longest run within the past year, the range LeetCode returns. */
+  max: number;
   totalActiveDays: number;
 }
 

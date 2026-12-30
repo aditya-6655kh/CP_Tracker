@@ -21,7 +21,7 @@ const RatingChart: React.FC<Props> = ({ ratingHistory }) => {
         <h3 className="font-mono text-sm font-semibold text-white mb-2">
           Rating History
         </h3>
-        <p className="font-mono text-sm text-slate-500">
+        <p className="font-mono text-sm text-slate-400">
           No rated contests yet — participate in a Div. 2/3 round to see your
           graph here.
         </p>
@@ -56,11 +56,11 @@ const RatingChart: React.FC<Props> = ({ ratingHistory }) => {
           />
           <XAxis
             dataKey="date"
-            stroke="#64748B"
+            stroke="#94A3B8"
             tick={{ fontSize: 11, fontFamily: "monospace" }}
           />
           <YAxis
-            stroke="#64748B"
+            stroke="#94A3B8"
             tick={{ fontSize: 11, fontFamily: "monospace" }}
           />
           <Tooltip

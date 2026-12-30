@@ -25,7 +25,7 @@ This document records the reasoning behind specific engineering tradeoffs made i
 
 **Current implementation:** Activity heatmap and streak tracking are now live for both Codeforces and LeetCode. For LeetCode, the current and previous calendar years are fetched in parallel and merged, so a rolling 6-month window that crosses a Jan 1 boundary is still accurate.
 
-**Known caveat:** LeetCode's `streak` field is trusted as-is from their API rather than recomputed from the raw calendar. Their internal streak logic may not follow the exact same "consecutive calendar day" rule used for the Codeforces streak calculation in this project, so the two numbers aren't guaranteed to be perfectly apples-to-apples in edge cases.
+**Correction:** LeetCode's `streak` field was first shown as the current streak, but it is the longest streak in the returned calendar. Current and max streaks are now computed from the calendar with the same UTC-day rule as Codeforces (`backend/src/lib/streak.ts`). The calendar covers the past year, so LeetCode streaks cannot exceed that range.
 
 **Lesson worth keeping in mind:** the original scoping decision here was made based on one specific field's limitation (`recentAcSubmissionList`), without fully mapping out what else the same public API surface exposed. Worth checking assumptions like this against the actual schema before ruling a feature out, in general.
 

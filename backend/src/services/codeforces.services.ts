@@ -9,11 +9,11 @@ import {
   CodeforcesRatingPoint,
   CodeforcesSubmissionStats,
   CodeforcesActivityDay,
-  CodeforcesStreak,
   CodeforcesTopicAnalytics,
   CodeforcesTopicStats,
 } from "../types/codeforces.types";
 import { Cache } from "../lib/cache";
+import { computeStreak } from "../lib/streak";
 import { getCodeforcesRecommendations } from "./codeforces-recommendations.service";
 
 export interface CodeforcesSnapshot {
@@ -236,57 +236,6 @@ function computeActivityMap(
   return map;
 }
 
-function computeStreak(activityMap: Record<string, number>): CodeforcesStreak {
-  const dates = Object.keys(activityMap).sort();
-
-  if (dates.length === 0) return { current: 0, max: 0 };
-
-  // compute max streak
-  let maxStreak = 1;
-  let runningStreak = 1;
-
-  for (let i = 1; i < dates.length; i++) {
-    let prevDate = new Date(dates[i - 1]!);
-    let currDate = new Date(dates[i]!);
-
-    let dayGap = Math.round(
-      (currDate.getTime() - prevDate.getTime()) / (1000 * 60 * 60 * 24),
-    );
-
-    runningStreak = dayGap === 1 ? runningStreak + 1 : 1;
-    maxStreak = Math.max(maxStreak, runningStreak);
-  }
-
-  // compute current streak
-  const activeDateSet = new Set(dates);
-  const today = new Date();
-  today.setUTCHours(0, 0, 0, 0);
-
-  const todayStr = today.toISOString().slice(0, 10);
-  const yesterdayStr = new Date(today.getTime() - 1000 * 60 * 60 * 24)
-    .toISOString()
-    .slice(0, 10);
-
-  let currentStreak = 0;
-  let cursor: Date | null = null;
-
-  if (activeDateSet.has(todayStr)) {
-    cursor = today;
-  } else if (activeDateSet.has(yesterdayStr)) {
-    cursor = new Date(today.getTime() - 1000 * 60 * 60 * 24);
-  }
-
-  while (cursor) {
-    let cursorStr = cursor.toISOString().slice(0, 10);
-    if (!activeDateSet.has(cursorStr)) break;
-
-    currentStreak++;
-    cursor = new Date(cursor.getTime() - 1000 * 60 * 60 * 24);
-  }
-
-  return { current: currentStreak, max: maxStreak };
-}
-
 function computeSubmissionStats(
   submissions: CFSubmission[],
 ): CodeforcesSubmissionStats {
@@ -376,7 +325,7 @@ async function fetchSnapshot(handle: string): Promise<CodeforcesSnapshot> {
     date,
     count,
   }));
-  const streak = computeStreak(activityMap);
+  const streak = computeStreak(Object.keys(activityMap));
   const topicAnalytics = computeTopicAnalytics(submission);
   const recommendations = await getCodeforcesRecommendations(submission, cfUser.rating ?? null, topicAnalytics);
 

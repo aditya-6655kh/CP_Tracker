@@ -18,7 +18,7 @@ const LinkHandlePrompt: React.FC<LinkHandlePromptProps> = ({
     <h2 className="font-mono text-white font-semibold mb-2">
       Link your {platformName} handle
     </h2>
-    <p className="font-mono text-sm text-slate-500 mb-5">{description}</p>
+    <p className="font-mono text-sm text-slate-400 mb-5">{description}</p>
     <Link
       to="/profile"
       className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white font-mono text-sm px-4 py-2 rounded-lg transition-colors"

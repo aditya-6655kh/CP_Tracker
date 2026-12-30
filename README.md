@@ -29,7 +29,7 @@ Built as a portfolio project to demonstrate production-quality backend architect
 ### Phase 3 — Analytics 
 - Codeforces rating history graph (Recharts line chart); LeetCode contest rating shown as a single stat
 - Codeforces and LeetCode activity heatmaps (GitHub-style, ~6 months / full year respectively)
-- Codeforces and LeetCode current + max streak tracking — LeetCode's is sourced from its own `userCalendar.streak` field rather than recomputed locally
+- Codeforces and LeetCode current + max streak tracking — both computed from daily activity; LeetCode's max covers the past year, the range its calendar returns
 
 ### Caching Layer 
 - **Backend** — in-memory TTL cache (5 min) per platform handle, avoids hammering the Codeforces/LeetCode APIs on every dashboard load. Bypassable via `?refresh=true` query param; responses include an `X-Cache: HIT | MISS` header for easy verification.

@@ -16,3 +16,14 @@ export function formatRelativeTime(unixSeconds: number): string {
 
   return `${Math.floor(diffMonths / 12)}y ago`;
 }
+
+
+/** Activity days are UTC dates (YYYY-MM-DD), so format them in UTC too. */
+export function formatActivityDate(date: string): string {
+  return new Date(date).toLocaleDateString("en-US", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}

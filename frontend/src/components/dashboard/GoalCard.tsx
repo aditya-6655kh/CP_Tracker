@@ -27,9 +27,9 @@ export default function GoalCard({ goal, busy, onEdit, onDelete }: {
       <p className="mt-3 text-sm text-slate-200">
         {progress.solvedCount === null ? "Progress unavailable" : `${progress.historyIncomplete ? "At least " : ""}${progress.solvedCount} / ${goal.targetCount} solved`}
       </p>
-      {progress.percent !== null && <progress aria-label={`Goal progress for ${goal.cfHandle}`} value={progress.percent} max={100} className="mt-2 h-2 w-full accent-indigo-400" />}
+      {progress.percent !== null && <progress aria-label={`Goal progress for ${goal.cfHandle}`} value={progress.percent} max={100} className="mt-2 block h-1.5 w-full appearance-none overflow-hidden rounded-full border-0 bg-[#2D2D3F] [&::-webkit-progress-bar]:bg-[#2D2D3F] [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-indigo-400 [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-indigo-400" />}
       {progress.message && <p className="mt-2 text-xs leading-relaxed text-amber-300">{progress.message}</p>}
-      {progress.checkedAt && <p className="mt-2 text-xs text-slate-500">Stats fetched {new Date(progress.checkedAt).toLocaleString()}</p>}
+      {progress.checkedAt && <p className="mt-2 text-xs text-slate-400">Stats fetched {new Date(progress.checkedAt).toLocaleString()}</p>}
       <div className="mt-3 flex gap-4 text-xs">
         <button type="button" disabled={busy || deadline <= now} onClick={onEdit}
           className="text-indigo-300 hover:underline disabled:cursor-not-allowed disabled:opacity-40">Edit goal</button>

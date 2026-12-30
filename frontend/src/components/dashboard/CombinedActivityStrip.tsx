@@ -1,4 +1,6 @@
 import React from "react";
+import { useDayPicker } from "../../hooks/useDayPicker";
+import { formatActivityDate } from "../../utilities/time";
 
 interface PlatformActivity {
   date: string;
@@ -19,13 +21,6 @@ function getColor(count: number): string {
   return "#52B788";
 }
 
-function formatDateLabel(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString("en-US", {
-    month: "short",
-    year: "numeric",
-  });
-}
-
 const CombinedActivityStrip: React.FC<Props> = ({
   cfActivity,
   lcActivity,
@@ -37,7 +32,7 @@ const CombinedActivityStrip: React.FC<Props> = ({
   const today = new Date();
   today.setUTCHours(0, 0, 0, 0);
 
-  const days = [];
+  const days: { date: string; cfCount: number; lcCount: number; total: number }[] = [];
 
   for (let i = daysToShow - 1; i >= 0; i--) {
     const dateStr = new Date(today.getTime() - i * 86400000)
@@ -56,35 +51,40 @@ const CombinedActivityStrip: React.FC<Props> = ({
 
   const combined = days.reduce((sum, d) => sum + d.total, 0);
 
+  const { selected, getCellProps } = useDayPicker(days.length);
+  const describe = (day: (typeof days)[number]) =>
+    `${formatActivityDate(day.date)}: ${day.cfCount} on Codeforces, ${day.lcCount} on LeetCode`;
+
   return (
-    <div className="bg-[#12121A] border border-[#2D2D3F] rounded-xl p-6">
+    <div className="mt-6 bg-[#12121A] border border-[#2D2D3F] rounded-xl p-6">
       <div className="flex items-center justify-between mb-5">
         <h3 className="font-mono text-sm font-semibold text-white">
           Combined Activity
         </h3>
-        <span className="font-mono text-xs text-slate-500">
+        <span className="font-mono text-xs text-slate-400">
           {combined.toLocaleString()} submissions · last {daysToShow} days
         </span>
       </div>
 
-      <div className="flex gap-1.5">
-        {days.map((day) => (
-          <div
+      <div
+        role="group"
+        aria-label="Submissions per day. Use the arrow keys to move between days."
+        className="grid grid-cols-10 sm:grid-cols-[repeat(15,minmax(0,1fr))] lg:grid-cols-[repeat(30,minmax(0,1fr))] gap-1.5"
+      >
+        {days.map((day, index) => (
+          <button
+            {...getCellProps(index)}
             key={day.date}
-            title={[
-              formatDateLabel(day.date),
-              `Codeforces: ${day.cfCount}`,
-              `LeetCode: ${day.lcCount}`,
-              `Total: ${day.total}`,
-            ].join("\n")}
-            className="flex-1 aspect-square rounded-sm"
+            title={describe(day)}
+            aria-label={describe(day)}
+            className={`aspect-square rounded-sm ${selected === index ? "ring-2 ring-white" : ""}`}
             style={{ backgroundColor: getColor(day.total) }}
           />
         ))}
       </div>
 
       <div className="flex items-center gap-1.5 mt-4">
-        <span className="font-mono text-xs text-slate-500">Less</span>
+        <span className="font-mono text-xs text-slate-400">Less</span>
         {[0, 2, 5, 10, 15].map((c) => (
           <div
             key={c}
@@ -92,8 +92,11 @@ const CombinedActivityStrip: React.FC<Props> = ({
             style={{ backgroundColor: getColor(c) }}
           />
         ))}
-        <span className="font-mono text-xs text-slate-500">More</span>
+        <span className="font-mono text-xs text-slate-400">More</span>
       </div>
+      <p className="mt-3 font-mono text-xs text-slate-400">
+        {selected === null ? "Select a day to see its submissions." : describe(days[selected])}
+      </p>
     </div>
   );
 };

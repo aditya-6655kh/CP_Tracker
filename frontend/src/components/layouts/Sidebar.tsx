@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { LayoutDashboard, User, LogOut, Trophy, Code2, ListChecks, X } from "lucide-react";
 import { useAuth } from "../../context/auth-context";
@@ -18,6 +18,11 @@ interface SidebarProps {
 const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const closeButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (isOpen) closeButton.current?.focus();
+  }, [isOpen]);
 
   const handleLogout = () => {
     logout();
@@ -41,11 +46,12 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
 
       {/* Sidebar panel */}
       <aside
+        id="sidebar"
         className={`
           fixed left-0 top-0 h-screen w-60 bg-[#0E0E16] border-r border-[#2D2D3F] flex flex-col z-50
-          transition-transform duration-300 ease-in-out
-          ${isOpen ? "translate-x-0" : "-translate-x-full"}
-          lg:translate-x-0
+          duration-300 ease-in-out motion-reduce:transition-none
+          ${isOpen ? "visible translate-x-0 transition-transform" : "invisible -translate-x-full transition-[transform,visibility]"}
+          lg:visible lg:translate-x-0
         `}
       >
         <div className="px-6 py-5 border-b border-[#2D2D3F] flex items-center justify-between">
@@ -57,6 +63,9 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
           </div>
           {/* Close button — mobile only */}
           <button
+            ref={closeButton}
+            type="button"
+            aria-label="Close menu"
             onClick={onClose}
             className="lg:hidden text-slate-400 hover:text-white transition-colors"
           >
@@ -85,7 +94,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         <div className="px-3 py-4 border-t border-[#2D2D3F] space-y-1">
           <div className="px-3 py-2">
             <p className="font-mono text-xs text-white truncate">{user?.name}</p>
-            <p className="font-mono text-xs text-slate-500 truncate">
+            <p className="font-mono text-xs text-slate-400 truncate">
               {user?.email}
             </p>
           </div>

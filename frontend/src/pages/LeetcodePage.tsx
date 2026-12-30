@@ -11,7 +11,7 @@ const LeetcodePage: React.FC = () => {
   if (profileLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <p className="font-mono text-sm text-slate-500 animate-pulse">
+        <p className="font-mono text-sm text-slate-400 animate-pulse">
           Loading...
         </p>
       </div>
